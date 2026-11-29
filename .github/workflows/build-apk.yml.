@@ -1,0 +1,33 @@
+name: Build APK
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.7 }
+      - name: Arrange files
+        run: |
+          mkdir -p src/main/java/com/cli/dashboard
+          cp MainActivity.java src/main/java/com/cli/dashboard/
+          cp AndroidManifest.xml src/main/
+      - name: Build APK
+        run: |
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          gradle assembleRelease -PAPP_URL="https://${OWNER}.github.io/${REPO_NAME}/"
+      - name: Publish APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest APK
+          files: build/outputs/apk/release/*.apk
