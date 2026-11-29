@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.cli.dashboard'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.cli.dashboard'
+        minSdk 24
+        targetSdk 34
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '1'}"
+        buildConfigField 'String', 'APP_URL', "\"${project.findProperty('APP_URL') ?: 'https://example.github.io/repo/'}\""
+    }
+    buildFeatures { buildConfig true }
+    buildTypes { release { signingConfig signingConfigs.debug } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
